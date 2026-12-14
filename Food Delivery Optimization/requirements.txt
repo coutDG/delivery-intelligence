@@ -1,9 +1,0 @@
-ipykernel
-pandas
-numpy
-matplotlib
-seaborn
-scikit-learn
-xgboost>=2.0
-optuna
-streamlit>=1.41,<2

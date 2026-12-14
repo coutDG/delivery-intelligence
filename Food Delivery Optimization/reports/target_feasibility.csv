@@ -1,8 +1,0 @@
-target,prediction_time,unit,label,usable,excluded,positives,negatives
-rider_acceptance,dispatch_time,waybill assignment,is_courier_grabbed == 1,654342,1,568545,85797
-pickup_duration,grab_time,order,(fetch_time - grab_time) / 60,568546,0,,
-delivery_eta_at_pickup,fetch_time,order,(arrive_time - fetch_time) / 60,568545,1,,
-delivery_eta_at_acceptance,grab_time,order,(arrive_time - grab_time) / 60,568545,1,,
-quantile_eta_at_pickup,fetch_time,order,(arrive_time - fetch_time) / 60,568545,1,,
-late_delivery_at_acceptance,grab_time,order,arrive_time > estimate_arrived_time,568545,1,85328,483217
-late_delivery_at_pickup,fetch_time,order,arrive_time > estimate_arrived_time,568545,1,85328,483217
