@@ -1,0 +1,16 @@
+feature,order_creation,dispatch_offer,rider_acceptance,food_pickup,timing_or_leakage_note
+Order creation hour and weekday,verified,verified,verified,verified,Derive from platform_order_time in the working local timezone.
+Restaurant-to-customer straight-line distance,conditional,conditional,conditional,conditional,Use the shifted coordinates. Confirm the recorded locations match what was known at prediction time.
+Time since order entered dispatch,future,verified,verified,verified,Subtract order_push_time from the prediction timestamp.
+Grab location and distance to restaurant,future,future,verified,verified,Grab coordinates are recorded at rider acceptance. Missingness reveals the acceptance label.
+Time remaining until promised delivery,conditional,conditional,conditional,conditional,Use estimate_arrived_time only if the recorded promise was already known at the prediction stage.
+Time until estimated meal readiness,conditional,conditional,conditional,conditional,Confirm when estimate_meal_prepare_time was issued or updated. Treat zero as unavailable.
+Rider prior completed delivery count,unavailable,conditional,verified,conditional,Use the assigned rider and arrivals strictly before prediction. The audit validated the grab-time version.
+Restaurant historical mean pickup duration,conditional,conditional,verified,conditional,Only pickups strictly before prediction contribute. The audit checked the grab-time version.
+Rider pending pickups and deliveries,unavailable,conditional,verified,conditional,Reconstruct from earlier events. The grab-time version passed direct checks. Snapshot coverage is limited.
+Restaurant pickup backlog,conditional,conditional,verified,conditional,Count earlier accepted orders still awaiting pickup. This is a proxy for restaurant workload.
+Recent observed marketplace demand,conditional,conditional,verified,conditional,"Use earlier order pushes, excluding the current order. Coverage is limited to observed orders."
+Actual grab-to-pickup duration,future,future,future,verified,Known when fetch_time is recorded.
+Rider historical acceptance rate,unavailable,conditional,conditional,conditional,"Use prior assignments whose outcomes were known before prediction, with conservative rejection bounds."
+Final wave size,future,future,future,future,Use only for retrospective analysis. The final wave can include orders accepted later.
+Predicted remaining ETA or delivery slack,unavailable,unavailable,conditional,conditional,Generate later with chronological out-of-fold predictions for training rows.

@@ -1,0 +1,30 @@
+{
+  "selected_model": "optuna",
+  "feature_columns_in_order": [
+    "grab_to_restaurant_km",
+    "grab_time_sin",
+    "grab_time_cos",
+    "minutes_since_push",
+    "is_prebook",
+    "restaurant_prior_pickups",
+    "restaurant_prior_median_min",
+    "restaurant_backlog",
+    "rider_pending_pickups",
+    "rider_pending_deliveries"
+  ],
+  "prediction_stage": "rider acceptance",
+  "target": "(fetch_time - grab_time) / 60",
+  "validation_mae_minutes": 3.875528081035581,
+  "original_validation_mae_minutes": 3.8834197703823623,
+  "optuna_validation_mae_minutes": 3.875528081035581,
+  "optuna_best_rounds": 548,
+  "optuna_best_parameters": {
+    "max_depth": 7,
+    "learning_rate": 0.025430375665122705,
+    "min_child_weight": 1.806938586255569,
+    "subsample": 0.7575512234879619,
+    "colsample_bytree": 0.9555554445700681,
+    "reg_lambda": 14.086800325721848
+  },
+  "completed_trials": 35
+}
