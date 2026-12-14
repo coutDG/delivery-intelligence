@@ -1,5 +1,7 @@
 # Meituan Delivery Intelligence
 
+[Try the live Streamlit demo](https://coutdg-delivery-intelligence-streamlit-app-xfrwu9.streamlit.app/)
+
 A machine learning portfolio project that follows a food-delivery order from rider assignment to the customer's door. It predicts rider rejection, time to pickup, remaining delivery time, late-delivery risk, and a delivery window using the public Meituan–INFORMS challenge dataset.
 
 ## Results
