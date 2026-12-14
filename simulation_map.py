@@ -5,10 +5,15 @@ from random import Random
 from matplotlib.figure import Figure
 from matplotlib.lines import Line2D
 
-from simulation_scenarios import MENU
-
-RESTAURANTS = dict(zip(MENU, [(0.30, 0.64), (0.66, 0.67), (0.51, 0.31)]))
-DEPOT = (0.10, 0.12)
+RESTAURANTS = {
+    "Bamboo Bowl": (6, 19),
+    "Oven & Olive": (17, 23),
+    "Lantern Noodles": (12, 9),
+    "Ember Grill": (25, 16),
+    "Curry Leaf Kitchen": (5, 5),
+    "Harbor Sushi": (23, 5),
+}
+DEPOT = (0, 0)
 TO_RESTAURANT = "#2962a8"
 TO_CUSTOMER = "#008475"
 WAITING = "#9c590c"
@@ -17,7 +22,7 @@ WAITING = "#9c590c"
 def customer_point(order):
     rng = Random(order.number)
     angle = rng.uniform(0, 2 * pi)
-    radius = min(0.27, 0.14 + order.request.distance * 0.011)
+    radius = order.request.distance
     x, y = RESTAURANTS[order.request.restaurant]
     return x + radius * cos(angle), y + radius * sin(angle)
 
@@ -28,11 +33,15 @@ def interpolate(start, end, now, start_time, end_time):
 
 
 def draw_routes(sim):
-    fig = Figure(figsize=(8, 4.0), layout="constrained", facecolor="#f5f8fa")
+    fig = Figure(figsize=(11, 7), layout="constrained", facecolor="#f5f8fa")
     ax = fig.subplots()
     ax.set_facecolor("#f5f8fa")
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
+    points = [(-2, -2), (29, 27)]
+    points.extend(customer_point(order) for order in sim.orders.values() if order.rider is not None)
+    xs, ys = zip(*points)
+    ax.set_xlim(min(xs) - 3, max(xs) + 3)
+    ax.set_ylim(min(ys) - 3, max(ys) + 3)
+    ax.set_aspect("equal", adjustable="box")
     ax.set_xticks([])
     ax.set_yticks([])
     for spine in ax.spines.values():
@@ -51,7 +60,7 @@ def draw_routes(sim):
             continue
         if rider.current_order is None:
             # Existing jobs are in progress when the scenario begins.
-            start, end = (0.72, 0.14), (0.92, 0.28 + 0.045 * (rider.number % 13))
+            start, end = (21, 1), (28, 4 + 1.45 * (rider.number % 13))
             started = 0
             color = TO_CUSTOMER
         else:
@@ -63,12 +72,12 @@ def draw_routes(sim):
                        edgecolors=TO_CUSTOMER, zorder=3)
             if rider.status == "Heading to restaurant":
                 # Give each departure a separate starting lane close to the depot.
-                start = (DEPOT[0] + 0.025 * ((rider.number - 1) % 5), DEPOT[1])
+                start = (DEPOT[0] + 0.7 * ((rider.number - 1) % 5), DEPOT[1])
                 end, started, color = restaurant, timeline["Assigned"], TO_RESTAURANT
             elif rider.status == "Waiting for food":
                 x, y = restaurant
-                start = end = (x + 0.025 + 0.028 * ((rider.number - 1) % 5),
-                               y - 0.06 - 0.04 * (((rider.number - 1) // 5) % 4))
+                start = end = (x + 0.7 + 0.8 * ((rider.number - 1) % 5),
+                               y - 1.7 - 1.1 * (((rider.number - 1) // 5) % 4))
                 started, color = sim.now, WAITING
             else:
                 start, end = restaurant, destination

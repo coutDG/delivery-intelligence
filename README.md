@@ -68,7 +68,7 @@ python -m streamlit run streamlit_app.py
 
 Choose **Quiet period**, **Dinner rush**, or **All riders busy** in the sidebar. Edit the starting rider count and initial workload, then select **Apply preset and reset**. Place one or more orders and either start the clock or step through events. If you start with zero riders, **Add a rider now** puts the oldest waiting order back in motion.
 
-For a quick demo, click **Place a sample order** twice and press **Start**. The live map shows numbered riders traveling to restaurants, waiting for pickup, or heading to drop-offs. The layout is fictional and rider positions advance with the simulation clock.
+For a quick demo, click **Place a sample order** several times and press **Start**. Samples cycle through all six restaurants and range from 2.5 to 23 km. Custom orders can go up to 25 km. The live map shows numbered riders traveling to restaurants, waiting for pickup, or heading to drop-offs. The fictional map expands to fit longer routes.
 
 ### What comes from a trained model
 

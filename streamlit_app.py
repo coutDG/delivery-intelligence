@@ -6,7 +6,7 @@ import streamlit as st
 
 from simulation_models import Estimates
 from simulation_map import draw_routes
-from simulation_scenarios import MENU, PRESETS, make_order
+from simulation_scenarios import MAX_DELIVERY_KM, MENU, PRESETS, make_order, sample_order
 from simulator import LIFE_CYCLE, START_HOUR, Simulation, compare_staffing
 
 st.set_page_config(page_title="Food Delivery Simulator", page_icon="🚲", layout="wide")
@@ -31,6 +31,7 @@ def start_scenario(riders, busy, busy_minutes, seed):
     st.session_state.running = False
     st.session_state.last_tick = monotonic()
     st.session_state.comparison = None
+    st.session_state.sample_order_index = 0
 
 
 if "sim" not in st.session_state:
@@ -70,13 +71,15 @@ with st.sidebar:
 live_tab, compare_tab = st.tabs(["Live simulator", "Compare staffing"])
 
 with live_tab:
-    order_panel, monitor_panel = st.columns([0.36, 0.64], gap="large")
+    order_panel, monitor_panel = st.columns([0.28, 0.72], gap="large")
     with order_panel:
         st.header("Place an order")
         if st.button("Place a sample order", type="primary"):
-            request = make_order("Bamboo Bowl", [("Miso tofu bowl", 1)], 2.5, 35)
+            index = st.session_state.get("sample_order_index", 0)
+            request = sample_order(index)
             order = st.session_state.sim.place_order(request)
-            st.success(f"Sample order #{order.number} placed.")
+            st.session_state.sample_order_index = index + 1
+            st.success(f"Order #{order.number} · {request.restaurant} · {request.distance:g} km")
         restaurant = st.selectbox("Restaurant", list(MENU))
         with st.form("place_order"):
             items = []
@@ -84,7 +87,7 @@ with live_tab:
                 quantity = st.number_input(item, 0, 10, 0, key=f"{restaurant}:{item}")
                 if quantity:
                     items.append((item, quantity))
-            distance = st.slider("Delivery distance (km)", 0.5, 12.0, 2.5, 0.1)
+            distance = st.slider("Delivery distance (km)", 0.5, MAX_DELIVERY_KM, 2.5, 0.1)
             with st.expander("Order settings"):
                 promise = st.number_input("Promise after ordering (min)", 10, 120, 35)
             place = st.form_submit_button("Place custom order")
