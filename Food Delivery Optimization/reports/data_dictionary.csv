@@ -1,0 +1,42 @@
+table,column,description,dtype,units,missing_pct_as_parsed,sentinel_note,earliest_availability,potential_ml_use,leakage_risk
+waybill,Unnamed: 0,Exported row index,int64,index,0.0,,File export,Audit only,Exclude
+waybill,dt,Recorded date for the table,int64,YYYYMMDD,0.0,,Verify date semantics,Grouping and coverage audit,Use event timestamps for split cutoffs
+waybill,order_id,Platform order identifier,int64,ID,0.0,,Order creation,Join and split grouping,Exclude raw ID from baselines
+waybill,waybill_id,Identifier for one assignment record,int64,ID,0.0,,Dispatch,Assignment key,Exclude raw ID from baselines
+waybill,courier_id,Courier identifier,int64,ID,0.0,,Assignment or rider snapshot,Join key and rider history,Use identity known at prediction
+waybill,da_id,Business district identifier,int64,ID,0.0,,Verify recorded timing,District grouping and local history,Verify point-in-time availability
+waybill,is_courier_grabbed,Whether the assigned courier accepted,int64,binary,0.0,,Courier response,Acceptance label,Outcome leakage at dispatch
+waybill,is_weekend,Whether the recorded order date is a weekend,int64,binary,0.0,,Recorded date known,Calendar slice,Prefer calendar features from event time
+waybill,estimate_arrived_time,Promised delivery timestamp,int64,Unix seconds,0.0,,"Promise issuance, version timing unverified",Late-risk label and deadline feature,Verify prior availability for feature use
+waybill,is_prebook,Whether the order was prebooked,int64,binary,0.0,,Order creation,Feature and evaluation slice,Low if known at prediction
+waybill,poi_id,Merchant identifier,int64,ID,0.0,,Order creation,Restaurant history and workload,Use strictly earlier history
+waybill,sender_lng,Shifted restaurant longitude,int64,microdegrees (inferred),0.0,,Order location known,Relative distance,Verify location known at prediction
+waybill,sender_lat,Shifted restaurant latitude,int64,microdegrees (inferred),0.0,,Order location known,Relative distance,Verify location known at prediction
+waybill,recipient_lng,Shifted delivery longitude,int64,microdegrees (inferred),0.0,,Delivery location known,Relative distance,Verify location known at prediction
+waybill,recipient_lat,Shifted delivery latitude,int64,microdegrees (inferred),0.0,,Delivery location known,Relative distance,Verify location known at prediction
+waybill,grab_lng,Shifted rider longitude at acceptance,int64,microdegrees (inferred),0.0,Treat zero as unavailable for this field.,Acceptance,Distance to restaurant,Outcome leakage at dispatch
+waybill,grab_lat,Shifted rider latitude at acceptance,int64,microdegrees (inferred),0.0,Treat zero as unavailable for this field.,Acceptance,Distance to restaurant,Outcome leakage at dispatch
+waybill,dispatch_time,Time the waybill was assigned,int64,Unix seconds,0.0,Treat zero as unavailable for this field.,Dispatch,Acceptance prediction timestamp,Use only the current or earlier assignment
+waybill,grab_time,Time the rider accepted,int64,Unix seconds,0.0,Treat zero as unavailable for this field.,Acceptance,Pickup prediction timestamp,Outcome leakage at dispatch
+waybill,fetch_time,Time the rider picked up the order,int64,Unix seconds,0.0,Treat zero as unavailable for this field.,Pickup,Pickup label endpoint and ETA prediction timestamp,Future before pickup
+waybill,arrive_time,Actual delivery time,int64,Unix seconds,0.0,Treat zero as unavailable for this field.,Delivery,ETA and late-risk labels,Future for current order
+waybill,estimate_meal_prepare_time,Estimated meal-ready timestamp,int64,Unix seconds,0.0,Treat zero as unavailable for this field.,"Estimate issuance, timing unverified",Pickup and ETA feature,Verify prior availability
+waybill,order_push_time,Time the order entered the dispatch system,int64,Unix seconds,0.0,,Dispatch entry,Elapsed time and recent order counts,Future at order creation
+waybill,platform_order_time,Time the customer placed the order,int64,Unix seconds,0.0,,Order creation,Calendar and elapsed-time features,Low
+dispatch_rider,Unnamed: 0,Exported row index,int64,index,0.0,,File export,Audit only,Exclude
+dispatch_rider,dt,Recorded date for the table,int64,YYYYMMDD,0.0,,Verify date semantics,Grouping and coverage audit,Use event timestamps for split cutoffs
+dispatch_rider,rider_lat,Shifted rider latitude at the decision snapshot,int64,Verify scale for snapshot fields,0.0,,Dispatch snapshot,Snapshot distance,Do not use later snapshots
+dispatch_rider,rider_lng,Shifted rider longitude at the decision snapshot,int64,Verify scale for snapshot fields,0.0,,Dispatch snapshot,Snapshot distance,Do not use later snapshots
+dispatch_rider,dispatch_time,Selected dispatch decision snapshot timestamp,int64,Unix seconds,0.0,,Dispatch snapshot,Join snapshot groups,Do not treat a timestamp match as an offer
+dispatch_rider,courier_waybills,Order IDs on hand for the candidate rider,object,list of order IDs,0.0,,Dispatch snapshot,Snapshot workload,Do not use later snapshots
+dispatch_rider,courier_id,Courier identifier,int64,ID,0.0,,Assignment or rider snapshot,Join key and rider history,Use identity known at prediction
+dispatch_waybill,Unnamed: 0,Exported row index,int64,index,0.0,,File export,Audit only,Exclude
+dispatch_waybill,dt,Recorded date for the table,int64,YYYYMMDD,0.0,,Verify date semantics,Grouping and coverage audit,Use event timestamps for split cutoffs
+dispatch_waybill,dispatch_time,Selected dispatch decision snapshot timestamp,int64,Unix seconds,0.0,,Dispatch snapshot,Join snapshot groups,Do not treat a timestamp match as an offer
+dispatch_waybill,order_id,Platform order identifier,int64,ID,0.0,,Order creation,Join and split grouping,Exclude raw ID from baselines
+courier_wave,dt,Recorded date for the table,int64,YYYYMMDD,0.0,,Verify date semantics,Grouping and coverage audit,Use event timestamps for split cutoffs
+courier_wave,courier_id,Courier identifier,int64,ID,0.0,,Assignment or rider snapshot,Join key and rider history,Use identity known at prediction
+courier_wave,wave_id,Wave identifier within a courier and recorded date,int64,ID,0.0,,Retrospective table,Wave join and analysis,Exclude from prediction features
+courier_wave,wave_start_time,First acceptance time in the recorded wave,int64,Unix seconds,0.0,,Retrospective table,Wave analysis,Reconstruct from earlier events for features
+courier_wave,wave_end_time,Last delivery time in the recorded wave,int64,Unix seconds,0.0,,Wave completion,Wave analysis,Future during the wave
+courier_wave,order_ids,Orders assigned to the recorded wave,object,list of order IDs,0.0,,Retrospective table,Wave membership audit,Final membership can include future orders
